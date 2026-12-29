@@ -1,0 +1,11 @@
+fof-badges:
+  admin:
+    solid: 纯色
+    horizontal: 渐变 · 从左到右
+    vertical: 渐变 · 从上到下
+    stop: "颜色 {number}"
+    add_stop: 添加颜色
+    move_stop_up: "上移颜色 {number}"
+    move_stop_down: "下移颜色 {number}"
+    remove_stop: "删除颜色 {number}"
+    invalid_color: "请为每个色标填写有效颜色，例如 #36F 或 #3366FF。"

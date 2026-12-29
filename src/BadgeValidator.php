@@ -97,7 +97,7 @@ class BadgeValidator extends AbstractValidator
             'description' => ['nullable', 'string', 'max:65535'],
             'icon' => ['nullable', 'string', 'max:100'],
             'icon_color' => ['nullable', 'string', 'max:50', 'regex:/^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{3}$/'],
-            'background_color' => ['nullable', 'string', 'max:50', 'regex:/^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{3}$/'],
+            'background_color' => ['nullable', 'string', 'max:50', 'regex:'.BadgeBackground::PATTERN],
             'actions' => ['nullable', 'array'],
             // trigger_config validation
             'trigger_config' => ['nullable', 'array'],

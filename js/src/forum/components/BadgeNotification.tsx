@@ -1,6 +1,7 @@
 import app from 'flarum/forum/app';
 import Notification from 'flarum/forum/components/Notification';
 import type Mithril from 'mithril';
+import { backgroundStyle } from '../../common/helpers/badgeBackground';
 
 export default class BadgeNotification extends Notification {
   icon(): string {
@@ -37,7 +38,7 @@ export default class BadgeNotification extends Notification {
             <span
               className="BadgeNotification-badge"
               style={{
-                backgroundColor: badgeBackgroundColor,
+                ...backgroundStyle(badgeBackgroundColor),
                 color: badgeIconColor,
               }}
             >

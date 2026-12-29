@@ -1055,6 +1055,43 @@
     }
   }
 
+  &-stops {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  &-stop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+
+    label {
+      min-width: 4em;
+      margin: 0;
+    }
+
+    input[type=color] {
+      width: 40px;
+      height: 34px;
+      padding: 2px;
+      cursor: pointer;
+      background: var(--body-bg);
+      border: 1px solid var(--control-color);
+      border-radius: 6px;
+    }
+
+    .FormControl {
+      flex: 1 1 7em;
+      min-width: 7em;
+      max-width: 11em;
+      background: var(--body-bg);
+      font-family: monospace;
+    }
+  }
+
   &-colorInput {
     flex: 1;
     min-width: 0;

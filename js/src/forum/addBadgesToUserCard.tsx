@@ -2,6 +2,7 @@ import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
 import UserCard from 'flarum/forum/components/UserCard';
 import Link from 'flarum/common/components/Link';
+import { decorationStyle } from '../common/helpers/badgeBackground';
 
 export default function addBadgesToUserCard() {
   extend(UserCard.prototype, 'infoItems', function (items) {
@@ -21,7 +22,11 @@ export default function addBadgesToUserCard() {
 
     items.add(
       'cardBadges',
-      <Link href={app.route('user.badges', { username: user.slug() })} className="UserCardBadge">
+      <Link
+        href={app.route('user.badges', { username: user.slug() })}
+        className="UserCardBadge"
+        style={decorationStyle(user.attribute('primaryBadgeGradient'))}
+      >
         <i className={badgeIcon}></i>
         <span className="UserCardBadge-name">{badgeName}</span>
         {remainingCount > 0 && <span className="UserCardBadge-more">+{remainingCount}</span>}

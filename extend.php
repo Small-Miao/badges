@@ -182,6 +182,15 @@ return [
                     };
                 })
                 ->nullable(),
+            Schema\Arr::make('primaryBadgeGradient')
+                ->get(function ($user, Context $context) {
+                    $actor = $context->getActor();
+                    $batch = UserBadgeHelper::forRequest($context->request);
+                    $batch->queue($user);
+
+                    return fn () => BadgeBackground::gradient(UserBadgeHelper::getPrimaryBadge($user, $actor, $batch)?->badge);
+                })
+                ->nullable(),
             Schema\Arr::make('visibleBadges')
                 ->get(function ($user, Context $context) {
                     $settings = resolve('flarum.settings');
@@ -215,7 +224,10 @@ return [
                                 return ($a->badge->earned_count ?? PHP_INT_MAX) <=> ($b->badge->earned_count ?? PHP_INT_MAX);
                             })
                             ->take($displayLimit)
-                            ->map(fn (UserBadge $ub) => ['name' => $ub->badge->name, 'icon' => $ub->badge->icon])
+                            ->map(fn (UserBadge $ub) => [
+                                'name' => $ub->badge->name,
+                                'icon' => $ub->badge->icon,
+                            ] + (BadgeBackground::gradient($ub->badge) ?? []))
                             ->values()
                             ->toArray();
                     };

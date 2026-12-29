@@ -18,6 +18,7 @@ use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
 use Flarum\User\User;
 use FoF\Badges\Badge;
+use FoF\Badges\BadgeBackground;
 use FoF\Badges\BadgeValidator;
 use FoF\Badges\UserBadge;
 use Illuminate\Database\Eloquent\Builder;
@@ -235,6 +236,10 @@ class BadgeResource extends AbstractDatabaseResource
                 $this->validator->setBadge($model);
             }
             $this->validator->assertValid($validationData);
+        }
+
+        if (isset($dirty['background_color'])) {
+            $model->background_color = BadgeBackground::normalize($dirty['background_color']) ?? $dirty['background_color'];
         }
 
         return $model;

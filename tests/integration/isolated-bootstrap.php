@@ -21,13 +21,14 @@ if (! in_array($prefix, ['', 'pr15_'], true)) {
 $testDirectory = $prefix === '' ? 'isolated-api-2.0.2' : 'isolated-api-2.0.2-pr15-prefix';
 $tmp = __DIR__.'/tmp/'.$testDirectory;
 $database = $tmp.'/api-verification.sqlite';
-if (realpath(__DIR__) !== $root.'/tests/integration') {
+$expectedRoot = $root.DIRECTORY_SEPARATOR.'tests'.DIRECTORY_SEPARATOR.'integration';
+if (realpath(__DIR__) !== $expectedRoot) {
     throw new RuntimeException('Integration tests must run inside this checkout.');
 }
 if (! file_exists($tmp) && ! mkdir($tmp, 0777, true)) {
     throw new RuntimeException('Cannot create the isolated integration test directory.');
 }
-if (realpath($tmp) !== $root.'/tests/integration/tmp/'.$testDirectory || is_link($database) || is_link($tmp.'/config.php')) {
+if (realpath($tmp) !== $expectedRoot.DIRECTORY_SEPARATOR.'tmp'.DIRECTORY_SEPARATOR.$testDirectory || is_link($database) || is_link($tmp.'/config.php')) {
     throw new RuntimeException('Integration test paths must stay inside this checkout.');
 }
 

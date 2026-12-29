@@ -10,6 +10,7 @@ import type Mithril from 'mithril';
 import type { Badge, BadgeCategory } from '../../common';
 import getRarityInfo from '../../common/helpers/getRarityInfo';
 import BadgeEditModal from './BadgeEditModal';
+import { backgroundStyle } from '../../common/helpers/badgeBackground';
 import CategoryEditModal from './CategoryEditModal';
 import ManualAssignModal from './ManualAssignModal';
 
@@ -999,7 +1000,7 @@ export default class BadgesPage extends ExtensionPage {
           <div
             className="BadgeIcon"
             style={{
-              backgroundColor: badge.backgroundColor() || '#667eea',
+              ...backgroundStyle(badge.backgroundColor()),
               color: badge.iconColor() || '#fff',
             }}
           >

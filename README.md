@@ -1,5 +1,18 @@
 # Badges by FriendsOfFlarum
 
+## MiaoNet 渐变背景
+
+此 Fork 保持扩展名 `fof/badges`。在徽章编辑器里选择纯色、从左到右或从上到下，按顺序设置 2 至 4 个颜色。图标仍使用独立的纯色。背景值沿用 `backgroundColor` 字段，例如 `H|#FB7185|#FBBF24`，纵向使用 `V`。无需修改表结构。
+
+若需安装此 Fork，在论坛根目录配置 Composer 的 VCS 来源，并明确选择该分支。先在测试论坛确认依赖解析结果，保留原有锁文件用于回退。
+
+```sh
+composer config repositories.miaonet-badges vcs https://github.com/Small-Miao/badges
+composer require fof/badges:2.x-dev
+```
+
+下方的通用安装说明适用于上游。使用此 Fork 时请保留 VCS 来源和分支约束。
+
 ![License](https://img.shields.io/badge/license-MIT-blue.svg) [![Latest Stable Version](https://img.shields.io/packagist/v/fof/badges.svg)](https://packagist.org/packages/fof/badges) [![Total Downloads](https://img.shields.io/packagist/dt/fof/badges.svg)](https://packagist.org/packages/fof/badges) [![OpenCollective](https://img.shields.io/badge/opencollective-fof-blue.svg)](https://opencollective.com/fof/donate)
 
 A [Flarum](https://flarum.org/) extension. A comprehensive badge and achievement system with conditional triggers, automatic awarding, and manual assignment.

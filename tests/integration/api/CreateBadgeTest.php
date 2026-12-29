@@ -87,6 +87,23 @@ class CreateBadgeTest extends TestCase
     }
 
     #[Test]
+    public function admin_can_create_a_badge_with_a_gradient(): void
+    {
+        $response = $this->send($this->request('POST', '/api/badges', [
+            'authenticatedAs' => 1,
+            'json' => ['data' => ['type' => 'badges', 'attributes' => [
+                'name' => 'Sunset',
+                'backgroundColor' => 'H|#dd1133|#eedd99',
+                'categoryId' => 100,
+            ]]],
+        ]));
+
+        $this->assertSame(201, $response->getStatusCode());
+        $attributes = json_decode((string) $response->getBody(), true)['data']['attributes'];
+        $this->assertSame('H|#DD1133|#EEDD99', $attributes['backgroundColor']);
+    }
+
+    #[Test]
     public function admin_can_create_badge(): void
     {
         $response = $this->send(

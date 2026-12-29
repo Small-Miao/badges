@@ -11,6 +11,7 @@ import { slugify } from '../../common';
 import type { Badge, BadgeCategory, TriggerConfig, BadgeActions } from '../../common';
 import TriggerBuilder from './TriggerBuilder';
 import IconPicker from './IconPicker';
+import { backgroundStyle, normalizeHex, parseBackground, serializeBackground, type Direction } from '../../common/helpers/badgeBackground';
 
 interface BadgeEditModalAttrs extends IFormModalAttrs {
   badge?: Badge;
@@ -28,7 +29,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
   description: string = '';
   icon: string = 'fas fa-award';
   iconColor: string = '#ffffff';
-  backgroundColor: string = '#667eea';
+  background = parseBackground('#667eea');
   categoryId: string | null = null;
   isActive: boolean = true;
   isVisible: boolean = true;
@@ -50,7 +51,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
       this.description = this.badge.description() || '';
       this.icon = this.badge.icon() || 'fas fa-award';
       this.iconColor = this.badge.iconColor() || '#ffffff';
-      this.backgroundColor = this.badge.backgroundColor() || '#667eea';
+      this.background = parseBackground(this.badge.backgroundColor());
       this.categoryId = this.badge.categoryId() ? String(this.badge.categoryId()) : null;
       this.isActive = this.badge.isActive();
       this.isVisible = this.badge.isVisible();
@@ -135,7 +136,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
                 <span
                   className="BadgePreview"
                   style={{
-                    backgroundColor: this.backgroundColor,
+                    ...backgroundStyle(serializeBackground(this.background)),
                     color: this.iconColor,
                   }}
                 >
@@ -155,16 +156,23 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
                   />
                 </div>
                 <div className="BadgeEditModal-colorInput">
-                  <label>{app.translator.trans('fof-badges.admin.background_color')}</label>
-                  <ColorPreviewInput
-                    value={this.backgroundColor}
-                    placeholder="#667eea"
-                    oninput={(e: InputEvent) => {
-                      this.backgroundColor = (e.target as HTMLInputElement).value;
+                  <label for="badge-background-mode">{app.translator.trans('fof-badges.admin.background_color')}</label>
+                  <Select
+                    id="badge-background-mode"
+                    value={this.background.direction}
+                    options={{
+                      solid: app.translator.trans('fof-badges.admin.solid'),
+                      H: app.translator.trans('fof-badges.admin.horizontal'),
+                      V: app.translator.trans('fof-badges.admin.vertical'),
+                    }}
+                    onchange={(direction: Direction) => {
+                      this.background.direction = direction;
+                      if (direction !== 'solid' && this.background.colors.length === 1) this.background.colors.push('#A855F7');
                     }}
                   />
                 </div>
               </div>
+              {this.colorStops()}
               <div className="BadgeEditModal-iconPicker">
                 <IconPicker value={this.icon} onchange={(icon: string) => (this.icon = icon)} />
               </div>
@@ -261,12 +269,82 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
     );
   }
 
+  colorStops(): Mithril.Children {
+    const { direction, colors } = this.background;
+    const gradient = direction !== 'solid';
+    const swap = (from: number, to: number) => {
+      [colors[from], colors[to]] = [colors[to], colors[from]];
+    };
+
+    return (
+      <div className="BadgeEditModal-stops">
+        {(gradient ? colors : colors.slice(0, 1)).map((color, i) => {
+          const label = app.translator.trans('fof-badges.admin.stop', { number: i + 1 });
+          return (
+            <div className="BadgeEditModal-stop">
+              <label for={`badge-stop-${i}`}>{label}</label>
+              <input
+                type="color"
+                aria-label={label}
+                value={normalizeHex(color) || '#667EEA'}
+                oninput={(e: InputEvent) => (colors[i] = (e.target as HTMLInputElement).value.toUpperCase())}
+              />
+              <input
+                className="FormControl"
+                type="text"
+                id={`badge-stop-${i}`}
+                value={color}
+                maxlength={7}
+                aria-invalid={!normalizeHex(color)}
+                oninput={(e: InputEvent) => (colors[i] = (e.target as HTMLInputElement).value)}
+              />
+              {gradient && (
+                <div className="ButtonGroup">
+                  <Button
+                    type="button"
+                    className="Button Button--icon"
+                    icon="fas fa-arrow-up"
+                    disabled={i === 0}
+                    aria-label={app.translator.trans('fof-badges.admin.move_stop_up', { number: i + 1 })}
+                    onclick={() => swap(i, i - 1)}
+                  />
+                  <Button
+                    type="button"
+                    className="Button Button--icon"
+                    icon="fas fa-arrow-down"
+                    disabled={i === colors.length - 1}
+                    aria-label={app.translator.trans('fof-badges.admin.move_stop_down', { number: i + 1 })}
+                    onclick={() => swap(i, i + 1)}
+                  />
+                  <Button
+                    type="button"
+                    className="Button Button--icon"
+                    icon="fas fa-minus"
+                    disabled={colors.length <= 2}
+                    aria-label={app.translator.trans('fof-badges.admin.remove_stop', { number: i + 1 })}
+                    onclick={() => colors.splice(i, 1)}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {gradient && colors.length < 4 && (
+          <Button type="button" className="Button" icon="fas fa-plus" onclick={() => colors.push(colors.length === 2 ? '#F472B6' : '#FBBF24')}>
+            {app.translator.trans('fof-badges.admin.add_stop')}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   onsubmit(e: SubmitEvent): void {
     e.preventDefault();
     this.save();
   }
 
   async save(): Promise<void> {
+    if (this.loading || !this.canSave()) return;
     this.loading = true;
     m.redraw();
 
@@ -277,7 +355,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
         description: this.description || null,
         icon: this.icon,
         iconColor: this.iconColor,
-        backgroundColor: this.backgroundColor,
+        backgroundColor: serializeBackground(this.background),
         isActive: this.isActive,
         isVisible: this.isVisible,
         triggerConfig: this.triggerConfig,
@@ -303,7 +381,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
    * Check if the form can be saved
    */
   canSave(): boolean {
-    if (!this.name.trim()) return false;
+    if (!this.name.trim() || !serializeBackground(this.background)) return false;
 
     // If tag_posts metric is used, tag_id must be selected
     if (this.hasTagMetric() && !this.triggerConfig?.tag_id) {
@@ -317,6 +395,10 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
    * Get validation error message if any
    */
   getValidationError(): string | null {
+    if (!serializeBackground(this.background)) {
+      return app.translator.trans('fof-badges.admin.invalid_color') as string;
+    }
+
     if (this.hasTagMetric() && !this.triggerConfig?.tag_id) {
       return app.translator.trans('fof-badges.admin.validation.tag_required') as string;
     }

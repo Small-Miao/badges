@@ -2,11 +2,12 @@ import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
 import CommentPost from 'flarum/forum/components/CommentPost';
 import Link from 'flarum/common/components/Link';
+import { decorationStyle } from '../common/helpers/badgeBackground';
 
 export default function addBadgesToPostFooter() {
   // Helper to get visible badges array from user attributes
-  const getVisibleBadges = (user: any): Array<{ name: string; icon: string }> => {
-    return (user.attribute('visibleBadges') as Array<{ name: string; icon: string }>) || [];
+  const getVisibleBadges = (user: any): Array<{ name: string; icon: string; backgroundColor?: string; iconColor?: string }> => {
+    return user.attribute('visibleBadges') || [];
   };
 
   extend(CommentPost.prototype, 'footerItems', function (items) {
@@ -28,7 +29,7 @@ export default function addBadgesToPostFooter() {
       'badges',
       <Link href={app.route('user.badges', { username: user.slug() })} className="PostBadges">
         {visibleBadges.map((badge, index) => (
-          <span className="PostBadges-item" title={badge.name} key={index}>
+          <span className="PostBadges-item" title={badge.name} key={index} style={decorationStyle(badge)}>
             <i className={badge.icon}></i>
           </span>
         ))}

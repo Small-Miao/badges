@@ -617,6 +617,20 @@
 // ==========================================
 
 .PrimaryBadge {
+  &.PrimaryBadge--gradient {
+    border-radius: 12px;
+    overflow: hidden;
+
+    i, .PrimaryBadge-name {
+      background: transparent;
+      color: inherit;
+    }
+
+    .PrimaryBadge-name {
+      padding-right: 7px;
+    }
+  }
+
   display: inline-flex;
   align-items: center;
   gap: 5px;

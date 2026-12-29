@@ -205,6 +205,15 @@ fof-badges:
     preview: Preview
     icon_color: Icon Color
     background_color: Background Color
+    solid: Solid color
+    horizontal: Gradient · Left to right
+    vertical: Gradient · Top to bottom
+    stop: "Color {number}"
+    add_stop: Add color
+    move_stop_up: "Move color {number} up"
+    move_stop_down: "Move color {number} down"
+    remove_stop: "Remove color {number}"
+    invalid_color: "Enter a color such as #36F or #3366FF for each stop."
     status: Status
     is_active: Active
     is_active_help: Inactive badges won't be automatically awarded to users.

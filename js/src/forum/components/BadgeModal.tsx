@@ -8,6 +8,7 @@ import humanTime from 'flarum/common/helpers/humanTime';
 import type Mithril from 'mithril';
 import type { Badge, BadgeCategory, UserBadge } from '../../common';
 import getRarityInfo, { formatPercent } from '../../common/helpers/getRarityInfo';
+import { backgroundStyle } from '../../common/helpers/badgeBackground';
 
 interface BadgeModalAttrs extends IInternalModalAttrs {
   badge: Badge;
@@ -66,7 +67,7 @@ export default class BadgeModal extends Modal<BadgeModalAttrs> {
           <div
             className="BadgeModal-icon"
             style={{
-              backgroundColor: this.badge.backgroundColor(),
+              ...backgroundStyle(this.badge.backgroundColor()),
               color: this.badge.iconColor(),
             }}
           >

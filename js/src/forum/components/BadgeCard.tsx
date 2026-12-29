@@ -4,6 +4,7 @@ import humanTime from 'flarum/common/helpers/humanTime';
 import type Mithril from 'mithril';
 import type { Badge } from '../../common';
 import getRarityInfo from '../../common/helpers/getRarityInfo';
+import { backgroundStyle } from '../../common/helpers/badgeBackground';
 
 interface BadgeCardAttrs {
   badge: Badge;
@@ -103,7 +104,7 @@ export default class BadgeCard extends Component<BadgeCardAttrs> {
         <div
           className="BadgeCard-icon"
           style={{
-            backgroundColor: badge.backgroundColor(),
+            ...backgroundStyle(badge.backgroundColor()),
             color: badge.iconColor(),
           }}
         >

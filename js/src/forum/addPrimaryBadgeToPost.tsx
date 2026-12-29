@@ -2,6 +2,7 @@ import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
 import PostUser from 'flarum/forum/components/PostUser';
 import Link from 'flarum/common/components/Link';
+import { decorationStyle } from '../common/helpers/badgeBackground';
 
 export default function addPrimaryBadgeToPost() {
   extend(PostUser.prototype, 'view', function (vnode) {
@@ -19,8 +20,14 @@ export default function addPrimaryBadgeToPost() {
     if (!badgeName || !badgeIcon) return;
 
     if (vnode && vnode.children && Array.isArray(vnode.children)) {
+      const gradient = user.attribute('primaryBadgeGradient');
       const badgeElement = (
-        <Link href={app.route('user.badges', { username: user.slug() })} className="PrimaryBadge" title={badgeName}>
+        <Link
+          href={app.route('user.badges', { username: user.slug() })}
+          className={gradient ? 'PrimaryBadge PrimaryBadge--gradient' : 'PrimaryBadge'}
+          title={badgeName}
+          style={decorationStyle(gradient)}
+        >
           <i className={badgeIcon}></i>
           {displayMode === 'icon_name' && <span className="PrimaryBadge-name">{badgeName}</span>}
         </Link>

@@ -15,7 +15,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
     description: string;
     icon: string;
     iconColor: string;
-    backgroundColor: string;
+    background: import("../../common/helpers/badgeBackground").Background;
     categoryId: string | null;
     isActive: boolean;
     isVisible: boolean;
@@ -26,6 +26,7 @@ export default class BadgeEditModal extends FormModal<BadgeEditModalAttrs> {
     className(): string;
     title(): Mithril.Children;
     content(): Mithril.Children;
+    colorStops(): Mithril.Children;
     onsubmit(e: SubmitEvent): void;
     save(): Promise<void>;
     /**

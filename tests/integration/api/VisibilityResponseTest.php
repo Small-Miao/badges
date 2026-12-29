@@ -111,6 +111,25 @@ class VisibilityResponseTest extends TestCase
     }
 
     #[DataProvider('privacyActors')]
+    public function test_gradient_uses_the_same_visibility_as_the_primary_badge(?int $actor, bool $permission, array $ids, int $count, bool $decoration): void
+    {
+        $this->database()->table('group_permission')->where('permission', 'badges.viewUserBadges')->delete();
+        if ($permission) {
+            $this->database()->table('group_permission')->insert([
+                ['group_id' => 2, 'permission' => 'badges.viewUserBadges'],
+                ['group_id' => 3, 'permission' => 'badges.viewUserBadges'],
+            ]);
+        }
+
+        $this->database()->table('fof_badges')->where('id', 100)->update(['background_color' => 'V|#000000|#000001']);
+        $this->database()->table('fof_badges')->where('id', 101)->update(['background_color' => 'H|#ABCDEF|#123456']);
+        $attributes = $this->get('/api/users/2', $actor)['data']['attributes'];
+        $this->assertSame($decoration ? 'H|#ABCDEF|#123456' : null, $attributes['primaryBadgeGradient']['backgroundColor'] ?? null);
+        $this->assertSame($decoration ? 'H|#ABCDEF|#123456' : null, $attributes['visibleBadges'][0]['backgroundColor'] ?? null);
+        $this->assertStringNotContainsString('#000001', json_encode($attributes));
+    }
+
+    #[DataProvider('privacyActors')]
     public function test_final_user_badge_and_profile_responses_respect_privacy(?int $actor, bool $permission, array $ids, int $count, bool $decoration): void
     {
         // Installation grants this permission to guests (and thus members).

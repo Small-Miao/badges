@@ -84,6 +84,46 @@ class UpdateBadgeTest extends TestCase
     }
 
     #[Test]
+    public function gradient_updates_preserve_order_and_allow_switching_back_to_solid(): void
+    {
+        foreach (['H', 'V'] as $direction) {
+            $value = $direction.'|#ABCDEF';
+            foreach (['#334455', '#556677', '#123456'] as $stop) {
+                $value .= '|'.$stop;
+                $this->assertSame($value, $this->updateBackground($value));
+            }
+        }
+
+        $this->assertSame('#AABBCC', $this->updateBackground('#abc'));
+    }
+
+    #[Test]
+    public function gradient_limits_and_badge_permissions_are_enforced(): void
+    {
+        foreach (['H|#112233', 'V|#123|#456', 'X|#112233|#445566', 'url(https://example.invalid)',
+            'H|#000000|#000001|#000002|#000003|#000004', "V|#112233|#445566\n"] as $value) {
+            $this->updateBackground($value, 422);
+        }
+        $this->updateBackground('H|#112233|#445566', 403, 2);
+    }
+
+    private function updateBackground(string $color, int $expected = 200, int $actor = 1): ?string
+    {
+        $response = $this->send($this->request('PATCH', '/api/badges/100', [
+            'authenticatedAs' => $actor,
+            'json' => ['data' => [
+                'type' => 'badges',
+                'id' => '100',
+                'attributes' => ['backgroundColor' => $color],
+            ]],
+        ]));
+
+        $this->assertSame($expected, $response->getStatusCode(), $color);
+
+        return json_decode((string) $response->getBody(), true)['data']['attributes']['backgroundColor'] ?? null;
+    }
+
+    #[Test]
     public function admin_can_update_badge_name(): void
     {
         $response = $this->send(
